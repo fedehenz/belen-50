@@ -33,7 +33,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="say">
 <h1>Los 50 de Belén</h1>
 <p>Subí tus fotos de la fiesta y mirá las de todos en un mismo lugar.</p>
-<div class="acts"><a class="btn" id="goup" href="#subir">Subir fotos</a><a class="btn alt" href="#galeria">Ver la galería</a></div>
+<div class="acts"><label class="btn" for="fotos">Subir fotos</label><a class="btn alt" href="#galeria">Ver la galería</a></div>
 </div></header>
 <style>
 #subir{background:var(--ink);color:var(--dark)}
@@ -80,7 +80,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 <img id="big" alt=""><p id="cap"></p>
 <div class="row"><button class="alt" id="back">Anterior</button><button class="alt" id="auto">Pase automático</button><button class="alt" id="next">Siguiente</button></div>
 </div></dialog>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>{
 const $=i=>document.getElementById(i),C=window.CONFIG||{},ready=!!(C.url&&C.key),H={apikey:C.key};
 if(ready&&C.key.startsWith('eyJ'))H.Authorization='Bearer '+C.key;
@@ -96,7 +96,7 @@ function preview(){$('prev').querySelectorAll('img').forEach(i=>URL.revokeObject
  $('prev').replaceChildren(...files.slice(0,12).map(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';return i}));$('send').hidden=busy||!files.length}
 $('fotos').addEventListener('change',e=>{files=[...e.target.files];e.target.value='';preview();send()});
 async function send(){
- if(busy||!files.length)return;busy=true;$('send').hidden=$('fotos').disabled=true;
+ if(busy||!files.length)return;busy=true;$('subir').scrollIntoView();$('send').hidden=$('fotos').disabled=true;
  const todo=files,fail=[];let why='';
  for(let n=0;n<todo.length;n++){say('Subiendo '+(n+1)+' de '+todo.length+'…');
   try{const s=await shrink(todo[n],2000);p=crypto.randomUUID()+'.jpg';
