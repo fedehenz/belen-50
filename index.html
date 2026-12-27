@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Los 50 de Belén</title>
-<meta name="claude:search" content="Álbum de fotos compartido del cumpleaños 50 de Belén. Los invitados suben varias fotos a la vez y todas aparecen juntas en una galería con pase automático a pantalla completa. Portada nocturna con números #50 iluminados. También: galería de fiesta, muro de fotos, photo wall.">
+<meta name="claude:search" content="Álbum de fotos compartido del cumpleaños 50 de Belén. Los invitados suben varias fotos y videos a la vez y todas aparecen juntas en una galería con pase automático a pantalla completa. Portada nocturna con números #50 iluminados. También: galería de fiesta, muro de fotos, photo wall.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -32,8 +32,8 @@ button:disabled{opacity:.5;cursor:default}
 <img src="portada.jpg" alt="Números #50 iluminados sobre el césped, con luces en la ligustrina">
 <div class="say">
 <h1>Los 50 de Belén</h1>
-<p>Subí tus fotos de la fiesta y mirá las de todos en un mismo lugar.</p>
-<div class="acts"><label class="btn" for="fotos">Subir fotos</label><a class="btn alt" href="#galeria">Ver la galería</a></div>
+<p>Subí tus fotos y videos de la fiesta y mirá las de todos en un mismo lugar.</p>
+<div class="acts"><label class="btn" for="fotos">Subir fotos y videos</label><a class="btn alt" href="#galeria">Ver la galería</a></div>
 </div></header>
 <style>
 #subir{background:var(--ink);color:var(--dark)}
@@ -48,14 +48,14 @@ button:disabled{opacity:.5;cursor:default}
 @media(min-width:820px){.form{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
 </style>
 <section class="band" id="subir"><div class="in">
-<h2>Sumá tus fotos</h2>
+<h2>Sumá tus fotos y videos</h2>
 <p id="gate" style="margin-top:12px">Conectando con el álbum…</p>
 <div class="form" id="form" hidden>
-<div class="wide acts"><label class="btn pick">Elegir fotos y subirlas<input type="file" id="fotos" accept="image/*" multiple></label>
+<div class="wide acts"><label class="btn pick">Elegir fotos y videos<input type="file" id="fotos" accept="image/*,video/*" multiple></label>
 <button id="send" hidden>Reintentar</button></div>
 <div class="wide" id="prev"></div>
 </div>
-<p style="font-size:15px;margin-top:14px">Las fotos las puede ver cualquiera que tenga el link.</p>
+<p style="font-size:15px;margin-top:14px">Cada video puede pesar hasta 50 MB, más o menos medio minuto. Todo lo que subas lo puede ver cualquiera que tenga el link.</p>
 <p id="msg" role="status" aria-live="polite" style="margin-top:12px"></p>
 
 </div></section>
@@ -64,11 +64,13 @@ button:disabled{opacity:.5;cursor:default}
 #grid{display:flex;flex-wrap:wrap;gap:8px}#grid::after{content:"";flex:999 0 0}
 #grid button{padding:0;border-radius:6px;overflow:hidden;position:relative;background:var(--grass);height:clamp(150px,24vw,260px);display:block}
 #grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#grid .vid::after{content:"";position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:#131a33cc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54'%3E%3Cpath d='M21 16l18 11-18 11z' fill='%23fff'/%3E%3C/svg%3E")}
 #grid span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;text-align:left;font-size:14px;color:#fff;background:linear-gradient(transparent,#000b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #empty{background:var(--grass);border-radius:12px;padding:44px 20px;text-align:center;color:var(--soft)}
 dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#070d08;color:var(--ink)}
 .view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px}
-.view img{width:100%;height:100%;object-fit:contain}.view p{text-align:center;overflow-wrap:anywhere}
+.view img,.view video{width:100%;height:100%;object-fit:contain}.view p{text-align:center;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row button{padding:10px 16px;font-size:16px}
 </style>
 <main class="band" id="galeria"><div class="in">
@@ -77,7 +79,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 </div></main>
 <dialog id="dlg" aria-label="Foto ampliada"><div class="view">
 <div class="row" style="justify-content:flex-end"><button id="close">Cerrar</button></div>
-<img id="big" alt=""><p id="cap"></p>
+<img id="big" alt=""><video id="vid" controls playsinline hidden></video><p id="cap"></p>
 <div class="row"><button class="alt" id="back">Anterior</button><button class="alt" id="auto">Pase automático</button><button class="alt" id="next">Siguiente</button></div>
 </div></dialog>
 <script src="config.js?v=2"></script>
@@ -92,48 +94,81 @@ function shrink(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(
   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
   c.toBlob(b=>b?ok({b,w:c.width,h:c.height}):no(Error('formato')),'image/jpeg',.86)};
  i.onerror=()=>{URL.revokeObjectURL(u);no(Error('formato'))};i.src=u})}
+const TIPOS={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm','3gp':'video/3gpp'},MAX=52428800;
+const ext=n=>(/\.(\w+)$/.exec(n||'')?.[1]||'').toLowerCase(),isVid=f=>(f.type||'').startsWith('video/')||ext(f.name) in TIPOS;
+function kind(f){const t=(f.type||'').split(';')[0],e=t==='video/mp4'?'mp4':t==='video/quicktime'?'mov':t==='video/webm'?'webm':t==='video/3gpp'?'3gp':ext(f.name)==='m4v'?'mp4':ext(f.name);return TIPOS[e]?{e,t:TIPOS[e]}:null}
+function still(f){return new Promise(ok=>{const u=URL.createObjectURL(f),v=document.createElement('video');let done=false;
+ const end=b=>{if(done)return;done=true;clearTimeout(t);const w=v.videoWidth,h=v.videoHeight;v.removeAttribute('src');v.load();URL.revokeObjectURL(u);
+  const k=Math.min(1,4000/Math.max(w,h,1));ok({b,w:Math.max(1,Math.round(w*k))||16,h:Math.max(1,Math.round(h*k))||9,known:w>0})};
+ const t=setTimeout(()=>end(null),9000);v.muted=true;v.playsInline=true;v.preload='auto';
+ v.onloadeddata=()=>{v.currentTime=Math.min(.5,(v.duration||1)/2)};v.onerror=()=>end(null);
+ v.onseeked=()=>{try{const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(end,'image/jpeg',.8)}catch{end(null)}};
+ v.src=u;v.load()})}
+function put(p,type,body,prog){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',C.url+'/storage/v1/object/fotos/'+p);
+ for(const[k,v]of Object.entries({...H,'Content-Type':type,'Cache-Control':'max-age=31536000'}))x.setRequestHeader(k,v);
+ if(prog)x.upload.onprogress=e=>{if(e.lengthComputable)prog(Math.round(e.loaded/e.total*100))};
+ x.onload=()=>x.status<300?ok():no(Error(x.status===413||/exceeded|too large/i.test(x.responseText)?'peso':'red'));x.onerror=()=>no(Error('red'));x.send(body)})}
 function preview(){$('prev').querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));
- $('prev').replaceChildren(...files.slice(0,12).map(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';return i}));$('send').hidden=busy||!files.length}
+ $('prev').replaceChildren(...files.filter(f=>!isVid(f)).slice(0,12).map(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';return i}));$('send').hidden=busy||!files.length}
 $('fotos').addEventListener('change',e=>{files=[...e.target.files];e.target.value='';preview();send()});
 async function send(){
  if(busy||!files.length)return;busy=true;$('subir').scrollIntoView();$('send').hidden=$('fotos').disabled=true;
- const todo=files,fail=[];let why='';
+ const todo=files,fail=[];let big=0,bad=0;
  for(let n=0;n<todo.length;n++){say('Subiendo '+(n+1)+' de '+todo.length+'…');
-  try{const s=await shrink(todo[n],2000);p=crypto.randomUUID()+'.jpg';
-   await api('/storage/v1/object/fotos/'+p,{method:'POST',headers:{'Content-Type':'image/jpeg','Cache-Control':'max-age=31536000'},body:s.b});
-   await api('/rest/v1/fotos',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({path:p,w:s.w,h:s.h})})}
-  catch(e){fail.push(todo[n]);why=e.message==='formato'?'El teléfono no pudo leer el formato de la foto.':'Revisá la conexión.'}}
+  try{const f=todo[n],id=crypto.randomUUID();let row;
+   if(isVid(f)){if(f.size>MAX)throw Error('peso');const k=kind(f);if(!k)throw Error('formato');
+    const c=await still(f);let poster=false;
+    await put(id+'.'+k.e,k.t,f,q=>say('Subiendo '+(n+1)+' de '+todo.length+' (video, '+q+' %)…'));
+    if(c.b)try{await put(id+'.jpg','image/jpeg',c.b);poster=true}catch{}
+    row={path:id+'.'+k.e,w:c.w,h:c.h,poster}}
+   else{const c=await shrink(f,2000);await put(id+'.jpg','image/jpeg',c.b);row={path:id+'.jpg',w:c.w,h:c.h}}
+   await api('/rest/v1/fotos',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})}
+  catch(e){if(e.message==='peso')big++;else if(e.message==='formato')bad++;else fail.push(todo[n])}}
  busy=false;$('fotos').disabled=false;load();files=fail;preview();
- if(fail.length)say('No se pudieron subir '+fail.length+' de '+todo.length+'. '+why+' Tocá «Reintentar».');
- else say(todo.length===1?'¡Listo! Tu foto ya está en la galería.':'¡Listo! Tus '+todo.length+' fotos ya están en la galería.')
+ const okn=todo.length-fail.length-big-bad,m=[];
+ if(okn)m.push(okn===1?'¡Listo! Ya está en la galería.':'¡Listo! '+okn+' archivos ya están en la galería.');
+ if(big)m.push((big===1?'Un video pesa':big+' videos pesan')+' más de 50 MB y no se pudo subir. Recortalo desde el celular y probá de nuevo.');
+ if(bad)m.push((bad===1?'Un archivo tiene':bad+' archivos tienen')+' un formato que no se pudo leer.');
+ if(fail.length)m.push((fail.length===1?'Uno no se pudo subir':fail.length+' no se pudieron subir')+'. Revisá la conexión y tocá «Reintentar».');
+ say(m.join(' '))
 }
 $('send').addEventListener('click',send);
 const cap=d=>[d.name,d.text].filter(Boolean).map(String).join(': ');
+const esV=d=>!d.path.endsWith('.jpg'),thumb=d=>d.path.replace(/\.\w+$/,'.jpg');
 function draw(){
  const ids=new Set(list.map(d=>d.id));for(const[k,b]of els)if(!ids.has(k)){b.remove();els.delete(k)}
  list.forEach((d,n)=>{let b=els.get(d.id);if(!b){const r=Math.min(2,Math.max(.6,(+d.w||4)/(+d.h||3)));b=document.createElement('button');b.style.flex=r+' 1 calc(clamp(150px,24vw,260px)*'+r*.8+')';
-   const i=new Image();i.loading='lazy';i.src=url(d.path);i.alt=cap(d)||'Foto de la fiesta';b.append(i);
+   const mv=esV(d);if(mv)b.className='vid';
+   if(mv&&!d.poster){const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='metadata';v.src=url(d.path)+'#t=0.5';b.setAttribute('aria-label','Video de la fiesta');b.append(v)}
+   else{const i=new Image();i.loading='lazy';i.src=url(mv?thumb(d):d.path);i.alt=mv?'Video de la fiesta':cap(d)||'Foto de la fiesta';b.append(i)}
    if(d.name){const s=document.createElement('span');s.textContent=d.name;b.append(s)}
    b.addEventListener('click',()=>open(d.id));els.set(d.id,b)}
   if($('grid').children[n]!==b)$('grid').insertBefore(b,$('grid').children[n]||null)});
  $('empty').hidden=!!list.length;$('play').hidden=!list.length;
- $('count').textContent=list.length?(list.length===1?'1 foto':list.length+' fotos')+' de la fiesta':'La galería';
+ $('count').textContent=list.length?[[list.filter(d=>!esV(d)).length,'foto'],[list.filter(esV).length,'video']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]+(x[0]>1?'s':'')).join(' y ')+' de la fiesta':'La galería';
  if($('dlg').open&&!ids.has(cur))list.length?show(list[0].id):$('dlg').close()}
-function show(id){const d=list.find(x=>x.id===id);if(!d)return;cur=id;$('big').src=url(d.path);$('big').alt=cap(d)||'Foto de la fiesta';$('cap').textContent=cap(d)}
+function quiet(){const v=$('vid');v.pause();if(v.getAttribute('src')){v.removeAttribute('src');v.load()}}
+function show(id){const d=list.find(x=>x.id===id);if(!d)return;cur=id;quiet();const mv=esV(d),v=$('vid');$('big').hidden=mv;v.hidden=!mv;$('cap').textContent=cap(d);
+ if(mv){$('big').removeAttribute('src');v.poster=d.poster?url(thumb(d)):'';v.muted=false;v.src=url(d.path);v.play().catch(()=>{if(cur!==id)return;v.muted=true;v.play().catch(()=>{})})}
+ else{$('big').src=url(d.path);$('big').alt=cap(d)||'Foto de la fiesta'}plan()}
 function open(id){show(id);if(!$('dlg').open)$('dlg').showModal()}
 function step(k){if(!list.length)return;const n=list.findIndex(x=>x.id===cur);show(list[(n+k+list.length)%list.length].id)}
-function auto(on){clearInterval(timer);timer=on?setInterval(()=>step(1),5000):null;$('auto').textContent=on?'Pausar':'Pase automático'}
+let going=false;
+function plan(ms){clearTimeout(timer);if(!going)return;const d=list.find(x=>x.id===cur);if(d&&esV(d)&&!ms)return;timer=setTimeout(()=>step(1),ms||5000)}
+function auto(on){going=on;$('auto').textContent=on?'Pausar':'Pase automático';plan()}
+$('vid').addEventListener('ended',()=>{if(going)step(1)});
+$('vid').addEventListener('error',()=>{if(!$('vid').getAttribute('src'))return;$('cap').textContent='Este video no se puede reproducir en este dispositivo.';plan(3000)});
 $('play').addEventListener('click',()=>{open(list[0].id);auto(true);$('dlg').requestFullscreen?.().catch(()=>{})});
-$('auto').addEventListener('click',()=>auto(!timer));
+$('auto').addEventListener('click',()=>{const v=$('vid');auto(!going);if(going&&!v.hidden&&v.ended)step(1)});
 $('back').addEventListener('click',()=>{auto(false);step(-1)});$('next').addEventListener('click',()=>{auto(false);step(1)});
 $('close').addEventListener('click',()=>$('dlg').close());
-$('dlg').addEventListener('close',()=>{auto(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+$('dlg').addEventListener('close',()=>{auto(false);quiet();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
 $('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){auto(false);step(-1)}if(e.key==='ArrowRight'){auto(false);step(1)}});
 async function api(p,o={}){const r=await fetch(C.url+p,{...o,headers:{...H,...o.headers}});if(!r.ok)throw Error('red '+r.status);return r}
 let last='',loading=false;
 async function load(){if(!ready||loading)return;loading=true;
- try{const t=await(await api('/rest/v1/fotos?select=id,path,w,h&order=created_at.desc&limit=1000',{cache:'no-store'})).text();
-  if(t!==last){last=t;list=JSON.parse(t);draw()}if(!list.length)$('empty').textContent='Todavía no hay fotos. ¡La primera puede ser la tuya!'}
+ try{const t=await(await api('/rest/v1/fotos?select=id,path,w,h,poster&order=created_at.desc&limit=1000',{cache:'no-store'})).text();
+  if(t!==last){last=t;list=JSON.parse(t);draw()}if(!list.length)$('empty').textContent='Todavía no hay fotos ni videos. ¡Los primeros pueden ser los tuyos!'}
  catch{if(!list.length)$('empty').textContent='No se pudo cargar la galería. Seguimos intentando…'}loading=false}
 if(ready){$('gate').textContent='Elegí todas las que quieras de una sola vez. Se suben solas y podés volver a sumar más.';$('form').hidden=false;load();setInterval(()=>{if(!document.hidden)load()},10000)}
 else{$('gate').textContent='El álbum todavía no está habilitado para recibir fotos.';$('empty').textContent='Muy pronto vas a ver acá las fotos de todos.'}
