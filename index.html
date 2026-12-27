@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Los 50 de Belén</title>
+<meta name="claude:search" content="Álbum de fotos compartido del cumpleaños 50 de Belén. Los invitados suben fotos con su nombre y un mensaje, y todas aparecen juntas en una galería con pase automático a pantalla completa. Portada nocturna con números #50 iluminados. También: galería de fiesta, muro de fotos, photo wall.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1b10;--grass:#1c3319;--ink:#f6f2ff;--soft:#c3cfbd;--led:#b9c4ff;--dark:#131a33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:36px}p{margin:0}[hidden]{display:none!important}
+button,.btn{font:600 17px/1.2 Barlow,system-ui,sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:99px;background:var(--ink);color:var(--dark);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--led)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--led);outline-offset:3px}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{display:grid;background:var(--grass)}
+.hero>img{width:100%;height:min(108vw,62vh);object-fit:cover;object-position:50% 72%;display:block}
+.say{padding:26px max(5vw,16px) 36px;display:grid;gap:16px;align-content:center;justify-items:start}
+.say h1{font-size:clamp(52px,9vw,96px)}
+.say p{font-size:19px;color:#e2ead9;max-width:34ch}.acts{display:flex;flex-wrap:wrap;gap:12px}
+#bel{display:flex;align-items:center;gap:14px}
+#bel img{width:132px;height:132px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--ink),0 0 34px #b9c4ff99}
+@media(min-width:820px){.hero{grid-template-columns:1.15fr 1fr;min-height:600px}.hero>img{height:100%;max-height:760px}.say{padding-left:4vw}}
+</style>
+<header class="hero">
+<img src="portada.jpg" alt="Números #50 iluminados sobre el césped, con luces en la ligustrina">
+<div class="say">
+<h1>Los 50 de Belén</h1>
+<p>Subí tus fotos de la fiesta y mirá las de todos en un mismo lugar.</p>
+<div class="acts"><a class="btn" id="goup" href="#subir">Subir fotos</a><a class="btn alt" href="#galeria">Ver la galería</a></div>
+</div></header>
+<style>
+#subir{background:var(--ink);color:var(--dark)}
+.form{display:grid;gap:16px;margin-top:20px}
+.form label{display:grid;gap:6px;font-weight:600}
+.form input[type=text]{font:16px Barlow,system-ui,sans-serif;color:var(--dark);background:#fff;border:2px solid #7d86b5;border-radius:10px;min-height:48px;padding:10px 14px;width:100%}
+#subir .btn,#subir button{background:var(--dark);color:var(--ink)}
+#subir :focus-visible,.pick:focus-within{outline:3px solid #4353b8;outline-offset:3px}
+.pick{position:relative;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+#prev{display:flex;gap:8px;flex-wrap:wrap}#prev img{width:76px;height:76px;object-fit:cover;border-radius:8px}
+#msg{min-height:1.5em;font-weight:500}
+@media(min-width:820px){.form{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+<section class="band" id="subir"><div class="in">
+<h2>Sumá tus fotos</h2>
+<p id="gate" style="margin-top:12px">Conectando con el álbum…</p>
+<div class="form" id="form" hidden>
+<label>Tu nombre<input type="text" id="nombre" maxlength="60" autocomplete="name"></label>
+<label>Mensaje para Belén (opcional)<input type="text" id="mensaje" maxlength="200"></label>
+<div class="wide acts"><label class="btn pick">Elegir fotos<input type="file" id="fotos" accept="image/*" multiple></label>
+<button id="send" disabled>Subir al álbum</button></div>
+<div class="wide" id="prev"></div>
+</div>
+<p style="font-size:15px;margin-top:14px">Las fotos las puede ver cualquiera que tenga el link.</p>
+<p id="msg" role="status" aria-live="polite" style="margin-top:12px"></p>
+
+</div></section>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:22px}
+#grid{display:flex;flex-wrap:wrap;gap:8px}#grid::after{content:"";flex:999 0 0}
+#grid button{padding:0;border-radius:6px;overflow:hidden;position:relative;background:var(--grass);height:clamp(150px,24vw,260px);display:block}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;text-align:left;font-size:14px;color:#fff;background:linear-gradient(transparent,#000b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#empty{background:var(--grass);border-radius:12px;padding:44px 20px;text-align:center;color:var(--soft)}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#070d08;color:var(--ink)}
+.view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px}
+.view img{width:100%;height:100%;object-fit:contain}.view p{text-align:center;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row button{padding:10px 16px;font-size:16px}
+</style>
+<main class="band" id="galeria"><div class="in">
+<div class="top"><h2 id="count">La galería</h2><button class="alt" id="play" hidden>Pasar todas en pantalla</button></div>
+<p id="empty">Cargando las fotos…</p><div id="grid"></div>
+</div></main>
+<dialog id="dlg" aria-label="Foto ampliada"><div class="view">
+<div class="row" style="justify-content:flex-end"><button id="close">Cerrar</button></div>
+<img id="big" alt=""><p id="cap"></p>
+<div class="row"><button class="alt" id="back">Anterior</button><button class="alt" id="auto">Pase automático</button><button class="alt" id="next">Siguiente</button></div>
+</div></dialog>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),C=window.CONFIG||{},ready=!!(C.url&&C.key),H={apikey:C.key};
+if(ready&&C.key.startsWith('eyJ'))H.Authorization='Bearer '+C.key;
+const url=p=>C.url+'/storage/v1/object/public/fotos/'+encodeURIComponent(p);
+let list=[],files=[],cur=null,timer=null,busy=false;const els=new Map();
+const say=t=>$('msg').textContent=t;
+try{$('nombre').value=localStorage.getItem('nombre')||''}catch{}
+function shrink(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(b=>b?ok({b,w:c.width,h:c.height}):no(Error('formato')),'image/jpeg',.86)};
+ i.onerror=()=>{URL.revokeObjectURL(u);no(Error('formato'))};i.src=u})}
+function preview(){$('prev').querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));
+ $('prev').replaceChildren(...files.slice(0,12).map(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';return i}));$('send').disabled=busy||!files.length}
+$('fotos').addEventListener('change',e=>{files=[...e.target.files];e.target.value='';preview();if(files.length)say(files.length===1?'1 foto lista para subir.':files.length+' fotos listas para subir.')});
+$('send').addEventListener('click',async()=>{
+ if(busy||!files.length)return;busy=true;$('send').disabled=$('fotos').disabled=true;
+ const todo=files,name=$('nombre').value.trim(),text=$('mensaje').value.trim(),fail=[];let why='';
+ try{localStorage.setItem('nombre',name)}catch{}
+ for(let n=0;n<todo.length;n++){say('Subiendo '+(n+1)+' de '+todo.length+'…');
+  try{const s=await shrink(todo[n],2000);p=crypto.randomUUID()+'.jpg';
+   await api('/storage/v1/object/fotos/'+p,{method:'POST',headers:{'Content-Type':'image/jpeg','Cache-Control':'max-age=31536000'},body:s.b});
+   await api('/rest/v1/fotos',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({path:p,name,text,w:s.w,h:s.h})})}
+  catch(e){fail.push(todo[n]);why=e.message==='formato'?'El teléfono no pudo leer el formato de la foto.':'Revisá la conexión.'}}
+ busy=false;$('fotos').disabled=false;load();files=fail;preview();
+ if(fail.length)say('No se pudieron subir '+fail.length+' de '+todo.length+'. '+why+' Tocá «Subir al álbum» para reintentar.');
+ else{$('mensaje').value='';say(todo.length===1?'¡Listo! Tu foto ya está en la galería.':'¡Listo! Tus '+todo.length+' fotos ya están en la galería.')}
+});
+const cap=d=>[d.name,d.text].filter(Boolean).map(String).join(': ');
+function draw(){
+ const ids=new Set(list.map(d=>d.id));for(const[k,b]of els)if(!ids.has(k)){b.remove();els.delete(k)}
+ list.forEach((d,n)=>{let b=els.get(d.id);if(!b){const r=Math.min(2,Math.max(.6,(+d.w||4)/(+d.h||3)));b=document.createElement('button');b.style.flex=r+' 1 calc(clamp(150px,24vw,260px)*'+r*.8+')';
+   const i=new Image();i.loading='lazy';i.src=url(d.path);i.alt=cap(d)||'Foto de la fiesta';b.append(i);
+   if(d.name){const s=document.createElement('span');s.textContent=d.name;b.append(s)}
+   b.addEventListener('click',()=>open(d.id));els.set(d.id,b)}
+  if($('grid').children[n]!==b)$('grid').insertBefore(b,$('grid').children[n]||null)});
+ $('empty').hidden=!!list.length;$('play').hidden=!list.length;
+ $('count').textContent=list.length?(list.length===1?'1 foto':list.length+' fotos')+' de la fiesta':'La galería';
+ if($('dlg').open&&!ids.has(cur))list.length?show(list[0].id):$('dlg').close()}
+function show(id){const d=list.find(x=>x.id===id);if(!d)return;cur=id;$('big').src=url(d.path);$('big').alt=cap(d)||'Foto de la fiesta';$('cap').textContent=cap(d)}
+function open(id){show(id);if(!$('dlg').open)$('dlg').showModal()}
+function step(k){if(!list.length)return;const n=list.findIndex(x=>x.id===cur);show(list[(n+k+list.length)%list.length].id)}
+function auto(on){clearInterval(timer);timer=on?setInterval(()=>step(1),5000):null;$('auto').textContent=on?'Pausar':'Pase automático'}
+$('play').addEventListener('click',()=>{open(list[0].id);auto(true);$('dlg').requestFullscreen?.().catch(()=>{})});
+$('auto').addEventListener('click',()=>auto(!timer));
+$('back').addEventListener('click',()=>{auto(false);step(-1)});$('next').addEventListener('click',()=>{auto(false);step(1)});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('close',()=>{auto(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){auto(false);step(-1)}if(e.key==='ArrowRight'){auto(false);step(1)}});
+async function api(p,o={}){const r=await fetch(C.url+p,{...o,headers:{...H,...o.headers}});if(!r.ok)throw Error('red '+r.status);return r}
+let last='',loading=false;
+async function load(){if(!ready||loading)return;loading=true;
+ try{const t=await(await api('/rest/v1/fotos?select=id,path,name,text,w,h&order=created_at.desc&limit=1000',{cache:'no-store'})).text();
+  if(t!==last){last=t;list=JSON.parse(t);draw()}if(!list.length)$('empty').textContent='Todavía no hay fotos. ¡La primera puede ser la tuya!'}
+ catch{if(!list.length)$('empty').textContent='No se pudo cargar la galería. Seguimos intentando…'}loading=false}
+if(ready){$('gate').textContent='Podés elegir varias a la vez.';$('form').hidden=false;load();setInterval(()=>{if(!document.hidden)load()},10000)}
+else{$('gate').textContent='El álbum todavía no está habilitado para recibir fotos.';$('empty').textContent='Muy pronto vas a ver acá las fotos de todos.'}
+}</script></body></html>
