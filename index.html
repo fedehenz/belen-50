@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Los 50 de Belén</title>
-<meta name="claude:search" content="Álbum de fotos compartido del cumpleaños 50 de Belén. Los invitados suben fotos con su nombre y un mensaje, y todas aparecen juntas en una galería con pase automático a pantalla completa. Portada nocturna con números #50 iluminados. También: galería de fiesta, muro de fotos, photo wall.">
+<meta name="claude:search" content="Álbum de fotos compartido del cumpleaños 50 de Belén. Los invitados suben varias fotos a la vez y todas aparecen juntas en una galería con pase automático a pantalla completa. Portada nocturna con números #50 iluminados. También: galería de fiesta, muro de fotos, photo wall.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap">
@@ -51,10 +51,8 @@ button:disabled{opacity:.5;cursor:default}
 <h2>Sumá tus fotos</h2>
 <p id="gate" style="margin-top:12px">Conectando con el álbum…</p>
 <div class="form" id="form" hidden>
-<label>Tu nombre<input type="text" id="nombre" maxlength="60" autocomplete="name"></label>
-<label>Mensaje para Belén (opcional)<input type="text" id="mensaje" maxlength="200"></label>
-<div class="wide acts"><label class="btn pick">Elegir fotos<input type="file" id="fotos" accept="image/*" multiple></label>
-<button id="send" disabled>Subir al álbum</button></div>
+<div class="wide acts"><label class="btn pick">Elegir fotos y subirlas<input type="file" id="fotos" accept="image/*" multiple></label>
+<button id="send" hidden>Reintentar</button></div>
 <div class="wide" id="prev"></div>
 </div>
 <p style="font-size:15px;margin-top:14px">Las fotos las puede ver cualquiera que tenga el link.</p>
@@ -89,28 +87,27 @@ if(ready&&C.key.startsWith('eyJ'))H.Authorization='Bearer '+C.key;
 const url=p=>C.url+'/storage/v1/object/public/fotos/'+encodeURIComponent(p);
 let list=[],files=[],cur=null,timer=null,busy=false;const els=new Map();
 const say=t=>$('msg').textContent=t;
-try{$('nombre').value=localStorage.getItem('nombre')||''}catch{}
 function shrink(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
  i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
   c.toBlob(b=>b?ok({b,w:c.width,h:c.height}):no(Error('formato')),'image/jpeg',.86)};
  i.onerror=()=>{URL.revokeObjectURL(u);no(Error('formato'))};i.src=u})}
 function preview(){$('prev').querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));
- $('prev').replaceChildren(...files.slice(0,12).map(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';return i}));$('send').disabled=busy||!files.length}
-$('fotos').addEventListener('change',e=>{files=[...e.target.files];e.target.value='';preview();if(files.length)say(files.length===1?'1 foto lista para subir.':files.length+' fotos listas para subir.')});
-$('send').addEventListener('click',async()=>{
- if(busy||!files.length)return;busy=true;$('send').disabled=$('fotos').disabled=true;
- const todo=files,name=$('nombre').value.trim(),text=$('mensaje').value.trim(),fail=[];let why='';
- try{localStorage.setItem('nombre',name)}catch{}
+ $('prev').replaceChildren(...files.slice(0,12).map(f=>{const i=new Image();i.src=URL.createObjectURL(f);i.alt='';return i}));$('send').hidden=busy||!files.length}
+$('fotos').addEventListener('change',e=>{files=[...e.target.files];e.target.value='';preview();send()});
+async function send(){
+ if(busy||!files.length)return;busy=true;$('send').hidden=$('fotos').disabled=true;
+ const todo=files,fail=[];let why='';
  for(let n=0;n<todo.length;n++){say('Subiendo '+(n+1)+' de '+todo.length+'…');
   try{const s=await shrink(todo[n],2000);p=crypto.randomUUID()+'.jpg';
    await api('/storage/v1/object/fotos/'+p,{method:'POST',headers:{'Content-Type':'image/jpeg','Cache-Control':'max-age=31536000'},body:s.b});
-   await api('/rest/v1/fotos',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({path:p,name,text,w:s.w,h:s.h})})}
+   await api('/rest/v1/fotos',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({path:p,w:s.w,h:s.h})})}
   catch(e){fail.push(todo[n]);why=e.message==='formato'?'El teléfono no pudo leer el formato de la foto.':'Revisá la conexión.'}}
  busy=false;$('fotos').disabled=false;load();files=fail;preview();
- if(fail.length)say('No se pudieron subir '+fail.length+' de '+todo.length+'. '+why+' Tocá «Subir al álbum» para reintentar.');
- else{$('mensaje').value='';say(todo.length===1?'¡Listo! Tu foto ya está en la galería.':'¡Listo! Tus '+todo.length+' fotos ya están en la galería.')}
-});
+ if(fail.length)say('No se pudieron subir '+fail.length+' de '+todo.length+'. '+why+' Tocá «Reintentar».');
+ else say(todo.length===1?'¡Listo! Tu foto ya está en la galería.':'¡Listo! Tus '+todo.length+' fotos ya están en la galería.')
+}
+$('send').addEventListener('click',send);
 const cap=d=>[d.name,d.text].filter(Boolean).map(String).join(': ');
 function draw(){
  const ids=new Set(list.map(d=>d.id));for(const[k,b]of els)if(!ids.has(k)){b.remove();els.delete(k)}
@@ -135,9 +132,9 @@ $('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){auto(false);step
 async function api(p,o={}){const r=await fetch(C.url+p,{...o,headers:{...H,...o.headers}});if(!r.ok)throw Error('red '+r.status);return r}
 let last='',loading=false;
 async function load(){if(!ready||loading)return;loading=true;
- try{const t=await(await api('/rest/v1/fotos?select=id,path,name,text,w,h&order=created_at.desc&limit=1000',{cache:'no-store'})).text();
+ try{const t=await(await api('/rest/v1/fotos?select=id,path,w,h&order=created_at.desc&limit=1000',{cache:'no-store'})).text();
   if(t!==last){last=t;list=JSON.parse(t);draw()}if(!list.length)$('empty').textContent='Todavía no hay fotos. ¡La primera puede ser la tuya!'}
  catch{if(!list.length)$('empty').textContent='No se pudo cargar la galería. Seguimos intentando…'}loading=false}
-if(ready){$('gate').textContent='Podés elegir varias a la vez.';$('form').hidden=false;load();setInterval(()=>{if(!document.hidden)load()},10000)}
+if(ready){$('gate').textContent='Elegí todas las que quieras de una sola vez. Se suben solas y podés volver a sumar más.';$('form').hidden=false;load();setInterval(()=>{if(!document.hidden)load()},10000)}
 else{$('gate').textContent='El álbum todavía no está habilitado para recibir fotos.';$('empty').textContent='Muy pronto vas a ver acá las fotos de todos.'}
 }</script></body></html>
